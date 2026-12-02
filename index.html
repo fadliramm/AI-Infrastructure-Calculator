@@ -385,29 +385,31 @@ const GPUS = [
   {id:'mi300x', name:'AMD Instinct MI300X 192GB',         mem:192, bw:5.3,  bf16:1307, fp8:2615, tdp:750,  price:20000, form:'OAM',  fast:true},
   {id:'mi350x', name:'AMD Instinct MI350X 288GB',         mem:288, bw:8.0,  bf16:2300, fp8:4600, tdp:1000, price:25000, form:'OAM',  fast:true},
 ];
-// Katalog model: diambil dari Hugging Face (trending text-generation & image-text-to-text, 25 Nov 2026).
+// Katalog model: diambil dari Hugging Face (trending text-generation & image-text-to-text, 2 Des 2026).
 // Arsitektur dibaca dari config.json tiap repo; total parameter dari metadata safetensors.
 // kvLayers = layer attention penuh (KV tumbuh dengan konteks); swLayers/swWindow = layer sliding window.
-const HF_DATE = '25 Nov 2026';
+const HF_DATE = '2 Des 2026';
 const MODELS = [
   // --- trending
-  {id:'lingsante31-flash',g:'trend',hf:'inclusionAI/LingSante-3.1-flash',       name:'LingSante-3.1-flash 572B (MoE)',    params:572.12, active:17.05, layers:72, hidden:4096, kvHeads:1,  headDim:576, kvLayers:72, mla:true},
+  {id:'ergo',     g:'trend', hf:'Amazon-FMR/Ergo',                           name:'Ergo 1,1T (MoE)',                  params:1105.55, active:43.62, layers:64, hidden:8192, kvHeads:8,   headDim:128, kvLayers:64},
   {id:'inkling2-mini',  g:'trend', hf:'thinkingmachines/Inkling-2-Mini',        name:'Inkling-2-Mini 26B (MoE)',          params:26.39,  active:2.98,  layers:24, hidden:2304, kvHeads:8,  headDim:128, kvLayers:24},
-  {id:'ernie55-flash',  g:'trend', hf:'baidu/ERNIE-5.5-Flash-Preview',          name:'ERNIE-5.5-Flash-Preview 300B (MoE)',params:299.56, active:12.13, layers:43, hidden:4096, kvHeads:1,  headDim:576, kvLayers:6.29, swLayers:43, swWindow:128, mla:true},
+  {id:'gigachat4-708b',g:'trend',hf:'ai-sage/GigaChat4-708B-A41B',             name:'GigaChat4 708B-A41B (MoE)',        params:710.24,  active:41,    layers:64, hidden:7168, kvHeads:1,   headDim:576, kvLayers:64, mla:true},
+  {id:'raon1-mini',g:'trend',hf:'KRAFTON/Raon-1-mini',                       name:'Raon-1-mini 29B (MoE)',            params:28.78,   active:3.58,  layers:25, hidden:2560, kvHeads:1,   headDim:576, kvLayers:25, mla:true},
   {id:'qwen38-27b',     g:'trend', hf:'Qwen/Qwen3.8-27B',                       name:'Qwen3.8 27B',                       params:27.78,  active:27.78, layers:64, hidden:5120, kvHeads:4,  headDim:256, kvLayers:16},
-  {id:'sensenova-loop-9b',g:'trend',hf:'sensenova/SenseNova-Loop-9B',           name:'SenseNova-Loop 9B',                 params:9.66,   active:9.66,  layers:32, hidden:4096, kvHeads:4,  headDim:256, kvLayers:8},
-  {id:'aion1-23b',      g:'trend', hf:'microsoft/Aion-1.0-Instruct-2.3B',       name:'Aion 1.0 Instruct 2.3B',            params:2.29,   active:2.29,  layers:28, hidden:2048, kvHeads:8,  headDim:128, kvLayers:7,  swLayers:21, swWindow:2048},
+  {id:'ernie55-flash',  g:'trend', hf:'baidu/ERNIE-5.5-Flash-Preview',          name:'ERNIE-5.5-Flash-Preview 300B (MoE)',params:299.56, active:12.13, layers:43, hidden:4096, kvHeads:1,  headDim:576, kvLayers:6.29, swLayers:43, swWindow:128, mla:true},
   {id:'dsv41-flash-1017',g:'trend', hf:'deepseek-ai/DeepSeek-V4.1-Flash-1017',  name:'DeepSeek-V4.1-Flash-1017 763B (MoE)',params:763.21, active:33.99, layers:40, hidden:5120, kvHeads:1,  headDim:512, kvLayers:31, swLayers:40, swWindow:128, mla:true},
-  {id:'inkling2-small', g:'trend', hf:'thinkingmachines/Inkling-2-Small',       name:'Inkling-2-Small 594B (MoE)',        params:594.05, active:17.39, layers:48, hidden:4608, kvHeads:8,  headDim:128, kvLayers:48},
+  {id:'gigachat4-37b',g:'trend',hf:'ai-sage/GigaChat4-37B-A4B',               name:'GigaChat4 37B-A4B (MoE)',          params:38.26,   active:4,     layers:32, hidden:2560, kvHeads:1,   headDim:576, kvLayers:32, mla:true},
+  {id:'infix-v1-base',g:'trend',hf:'InfiX-ai/InfiX-V1-base',                  name:'InfiX-V1 Base 211B (MoE)',         params:210.62,  active:14.31, layers:42, hidden:4096, kvHeads:4,   headDim:128, kvLayers:12, swLayers:30, swWindow:512},
+  {id:'sensenova-loop-9b',g:'trend',hf:'sensenova/SenseNova-Loop-9B',           name:'SenseNova-Loop 9B',                 params:9.66,   active:9.66,  layers:32, hidden:4096, kvHeads:4,  headDim:256, kvLayers:8},
   {id:'lfm3-17b',       g:'trend', hf:'LiquidAI/LFM3-1.7B',                     name:'LFM3 1.7B',                         params:1.73,   active:1.73,  layers:24, hidden:2048, kvHeads:4,  headDim:128, kvLayers:6,  swLayers:5,  swWindow:256},
-  {id:'spark-x26-4b',   g:'trend', hf:'XHToken/Spark-X2.6-4B',                  name:'Spark-X2.6 4B',                     params:4.11,   active:4.11,  layers:36, hidden:2560, kvHeads:4,  headDim:256, kvLayers:9,  swLayers:27, swWindow:512},
-  {id:'hy4',            g:'trend', hf:'tencent/Hy4',                            name:'Hy4 774B (MoE)',                    params:774.43, active:41.66, layers:78, hidden:6144, kvHeads:1,  headDim:576, kvLayers:78, mla:true},
-  {id:'nanbeige43-33b', g:'trend', hf:'Nanbeige/Nanbeige4.3-33B',               name:'Nanbeige4.3 33B',                   params:33.12,  active:33.12, layers:52, hidden:7168, kvHeads:8,  headDim:128, kvLayers:52},
-  {id:'raon1-nano',     g:'trend', hf:'KRAFTON/Raon-1-nano',                    name:'Raon-1-nano 3.5B',                  params:3.53,   active:3.53,  layers:24, hidden:1536, kvHeads:1,  headDim:576, kvLayers:24, mla:true},
   {id:'qwen38-flash',   g:'trend', hf:'Qwen/Qwen3.8-Flash-Next',                name:'Qwen3.8 Flash-Next 180B (MoE)',     params:180,    active:8.08,  layers:48, hidden:2560, kvHeads:2,  headDim:256, kvLayers:12},
   {id:'kimi-k31-pro',   g:'trend', hf:'moonshotai/Kimi-K3.1-Pro',               name:'Kimi K3.1 Pro 2,8T (MoE)',          params:2780.11,active:64.22, layers:93, hidden:7168, kvHeads:1,  headDim:576, kvLayers:93, mla:true},
-  {id:'glm53',          g:'trend', hf:'zai-org/GLM-5.3',                        name:'GLM-5.3 753B (MoE)',                params:753.33, active:41.61, layers:78, hidden:6144, kvHeads:1,  headDim:576, kvLayers:78, mla:true},
-  {id:'dsv4-pro',       g:'trend', hf:'deepseek-ai/DeepSeek-V4-Pro',            name:'DeepSeek-V4-Pro 1,6T (MoE)',        params:1598.84,active:87.31, layers:61, hidden:7168, kvHeads:1,  headDim:512, kvLayers:7.74, swLayers:61, swWindow:128, mla:true},
+  {id:'lingsante31-flash',g:'trend',hf:'inclusionAI/LingSante-3.1-flash',       name:'LingSante-3.1-flash 572B (MoE)',    params:572.12, active:17.05, layers:72, hidden:4096, kvHeads:1,  headDim:576, kvLayers:72, mla:true},
+  {id:'xing41-preview',g:'trend',hf:'XingChen-AGI/Xing4.1-Preview',            name:'Xing4.1-Preview 287B (MoE)',       params:286.55,  active:17.62, layers:45, hidden:4096, kvHeads:1,   headDim:576, kvLayers:45, mla:true},
+  {id:'inkling2-small', g:'trend', hf:'thinkingmachines/Inkling-2-Small',       name:'Inkling-2-Small 594B (MoE)',        params:594.05, active:17.39, layers:48, hidden:4608, kvHeads:8,  headDim:128, kvLayers:48},
+  {id:'aion1-23b',      g:'trend', hf:'microsoft/Aion-1.0-Instruct-2.3B',       name:'Aion 1.0 Instruct 2.3B',            params:2.29,   active:2.29,  layers:28, hidden:2048, kvHeads:8,  headDim:128, kvLayers:7,  swLayers:21, swWindow:2048},
+  {id:'qwen36-35b-a3b', g:'trend', hf:'Qwen/Qwen3.6-35B-A3B',                   name:'Qwen3.6 35B-A3B (MoE)',             params:35.95,  active:3,     layers:40, hidden:2048, kvHeads:2,  headDim:256, kvLayers:10},
+  {id:'qwen35-9b',      g:'trend', hf:'Qwen/Qwen3.5-9B',                        name:'Qwen3.5 9B',                        params:9.65,   active:9.65,  layers:32, hidden:4096, kvHeads:4,  headDim:256, kvLayers:8},
   // --- populer & banyak dipakai di enterprise
   {id:'gptoss-20b',     g:'pop', hf:'openai/gpt-oss-20b',                       name:'gpt-oss-20b (MoE)',                 params:20.91,  active:3.6,   layers:24, hidden:2880, kvHeads:8,  headDim:64,  kvLayers:12, swLayers:12, swWindow:128},
   {id:'gptoss-120b',    g:'pop', hf:'openai/gpt-oss-120b',                      name:'gpt-oss-120b (MoE)',                params:116.83, active:5.1,   layers:36, hidden:2880, kvHeads:8,  headDim:64,  kvLayers:18, swLayers:18, swWindow:128},
