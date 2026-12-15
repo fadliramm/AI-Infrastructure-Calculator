@@ -385,26 +385,26 @@ const GPUS = [
   {id:'mi300x', name:'AMD Instinct MI300X 192GB',         mem:192, bw:5.3,  bf16:1307, fp8:2615, tdp:750,  price:20000, form:'OAM',  fast:true},
   {id:'mi350x', name:'AMD Instinct MI350X 288GB',         mem:288, bw:8.0,  bf16:2300, fp8:4600, tdp:1000, price:25000, form:'OAM',  fast:true},
 ];
-// Katalog model: diambil dari Hugging Face (trending text-generation & image-text-to-text, 9 Des 2026).
+// Katalog model: diambil dari Hugging Face (trending text-generation & image-text-to-text, 15 Des 2026).
 // Arsitektur dibaca dari config.json tiap repo; total parameter dari metadata safetensors.
 // kvLayers = layer attention penuh (KV tumbuh dengan konteks); swLayers/swWindow = layer sliding window.
-const HF_DATE = '9 Des 2026';
+const HF_DATE = '15 Des 2026';
 const MODELS = [
   // --- trending
+  {id:'dsv41-flash-1214',g:'trend', hf:'deepseek-ai/DeepSeek-V4.1-Flash-1214',  name:'DeepSeek-V4.1-Flash-1214 763B (MoE)',params:763.21, active:33.99, layers:40, hidden:5120, kvHeads:1,  headDim:512, kvLayers:31, swLayers:40, swWindow:128, mla:true},
   {id:'qwen4-35b-a3b',  g:'trend', hf:'Qwen/Qwen4-35B-A3B',                     name:'Qwen4 35B-A3B (MoE)',               params:56.82,  active:3,     layers:40, hidden:2048, kvHeads:2,  headDim:256, kvLayers:10},
+  {id:'nanbeige43-3b',  g:'trend', hf:'Nanbeige/Nanbeige4.3-3B',                name:'Nanbeige4.3 3B',                    params:4.17,   active:4.17,  layers:22, hidden:3072, kvHeads:8,  headDim:128, kvLayers:22},
   {id:'ergo',     g:'trend', hf:'Amazon-FMR/Ergo',                           name:'Ergo 1,1T (MoE)',                  params:1105.55, active:43.62, layers:64, hidden:8192, kvHeads:8,   headDim:128, kvLayers:64},
   {id:'inkling2-mini',  g:'trend', hf:'thinkingmachines/Inkling-2-Mini',        name:'Inkling-2-Mini 26B (MoE)',          params:26.39,  active:2.98,  layers:24, hidden:2304, kvHeads:8,  headDim:128, kvLayers:24},
-  {id:'minicpm5-15b',   g:'trend', hf:'openbmb/MiniCPM5-15B-A2.5B',             name:'MiniCPM5 15B-A2.5B (MoE)',          params:15,     active:2.5,   layers:28, hidden:2048, kvHeads:2,  headDim:128, kvLayers:28},
-  {id:'flint-v11',      g:'trend', hf:'RecursiveSI/flint-v1.1',                 name:'flint v1.1 40B (MoE)',              params:39.79,  active:2.69,  layers:49, hidden:2048, kvHeads:4,  headDim:128, kvLayers:14, swLayers:35, swWindow:513},
-  {id:'qwen38-27b',     g:'trend', hf:'Qwen/Qwen3.8-27B',                       name:'Qwen3.8 27B',                       params:27.78,  active:27.78, layers:64, hidden:5120, kvHeads:4,  headDim:256, kvLayers:16},
   {id:'dsv41-flash-1017',g:'trend', hf:'deepseek-ai/DeepSeek-V4.1-Flash-1017',  name:'DeepSeek-V4.1-Flash-1017 763B (MoE)',params:763.21, active:33.99, layers:40, hidden:5120, kvHeads:1,  headDim:512, kvLayers:31, swLayers:40, swWindow:128, mla:true},
-  {id:'qwen38-flash',   g:'trend', hf:'Qwen/Qwen3.8-Flash-Next',                name:'Qwen3.8 Flash-Next 180B (MoE)',     params:180,    active:8.08,  layers:48, hidden:2560, kvHeads:2,  headDim:256, kvLayers:12},
   {id:'kimi-k31-pro',   g:'trend', hf:'moonshotai/Kimi-K3.1-Pro',               name:'Kimi K3.1 Pro 2,8T (MoE)',          params:2780.11,active:64.22, layers:93, hidden:7168, kvHeads:1,  headDim:576, kvLayers:93, mla:true},
-  {id:'qwen35-9b',      g:'trend', hf:'Qwen/Qwen3.5-9B',                        name:'Qwen3.5 9B',                        params:9.65,   active:9.65,  layers:32, hidden:4096, kvHeads:4,  headDim:256, kvLayers:8},
-  {id:'infix-v1-base',g:'trend',hf:'InfiX-ai/InfiX-V1-base',                  name:'InfiX-V1 Base 211B (MoE)',         params:210.62,  active:14.31, layers:42, hidden:4096, kvHeads:4,   headDim:128, kvLayers:12, swLayers:30, swWindow:512},
-  {id:'eka1',           g:'trend', hf:'soketlabs/EKA-1',                        name:'EKA-1 26B (MoE)',                   params:26.3,   active:2.18,  layers:52, hidden:2688, kvHeads:1,  headDim:320, kvLayers:6,  mla:true},
+  {id:'minicpm5-15b',   g:'trend', hf:'openbmb/MiniCPM5-15B-A2.5B',             name:'MiniCPM5 15B-A2.5B (MoE)',          params:15,     active:2.5,   layers:28, hidden:2048, kvHeads:2,  headDim:128, kvLayers:28},
+  {id:'qwen38-27b',     g:'trend', hf:'Qwen/Qwen3.8-27B',                       name:'Qwen3.8 27B',                       params:27.78,  active:27.78, layers:64, hidden:5120, kvHeads:4,  headDim:256, kvLayers:16},
+  {id:'qwen38-flash',   g:'trend', hf:'Qwen/Qwen3.8-Flash-Next',                name:'Qwen3.8 Flash-Next 180B (MoE)',     params:180,    active:8.08,  layers:48, hidden:2560, kvHeads:2,  headDim:256, kvLayers:12},
+  {id:'bienenelfe-mini',g:'trend', hf:'Aleph-Alpha/Bienenelfe-Mini',            name:'Bienenelfe Mini 12B (MoE)',         params:11.92,  active:0.78,  layers:50, hidden:1024, kvHeads:2,  headDim:128, kvLayers:10, swLayers:40, swWindow:513},
   {id:'glm53',          g:'trend', hf:'zai-org/GLM-5.3',                        name:'GLM-5.3 753B (MoE)',                params:753.33, active:41.61, layers:78, hidden:6144, kvHeads:1,  headDim:576, kvLayers:78, mla:true},
-  {id:'spark-x26-4b',   g:'trend', hf:'XHToken/Spark-X2.6-4B',                  name:'Spark-X2.6 4B',                     params:4.11,   active:4.11,  layers:36, hidden:2560, kvHeads:4,  headDim:256, kvLayers:9,  swLayers:27, swWindow:512},
+  {id:'lfm3-17b',       g:'trend', hf:'LiquidAI/LFM3-1.7B',                     name:'LFM3 1.7B',                         params:1.73,   active:1.73,  layers:24, hidden:2048, kvHeads:4,  headDim:128, kvLayers:6,  swLayers:5,  swWindow:256},
+  {id:'nanbeige43-33b', g:'trend', hf:'Nanbeige/Nanbeige4.3-33B',               name:'Nanbeige4.3 33B',                   params:33.12,  active:33.12, layers:52, hidden:7168, kvHeads:8,  headDim:128, kvLayers:52},
   // --- populer & banyak dipakai di enterprise
   {id:'gptoss-20b',     g:'pop', hf:'openai/gpt-oss-20b',                       name:'gpt-oss-20b (MoE)',                 params:20.91,  active:3.6,   layers:24, hidden:2880, kvHeads:8,  headDim:64,  kvLayers:12, swLayers:12, swWindow:128},
   {id:'gptoss-120b',    g:'pop', hf:'openai/gpt-oss-120b',                      name:'gpt-oss-120b (MoE)',                params:116.83, active:5.1,   layers:36, hidden:2880, kvHeads:8,  headDim:64,  kvLayers:18, swLayers:18, swWindow:128},
@@ -799,6 +799,8 @@ function buildReport(){
 //  - Data sheet UCS C885A M8 (MI350X), 14 Jul 2026; EoS C885A H200/MI300X per 25 Jun 2026
 //  - EoL bulletin EOL15967 (amended): C885A M8 MI350X (UCSC-885A-M8-M351..M356) End-of-Sale 15 Okt 2026,
 //    last ship 15 Jan 2027; migrasi resmi ke UCS C845A dengan AMD Instinct MI350P (PID pengganti belum dicantumkan)
+//  - EoL bulletin EOL16017 (11 Des 2026, dicek 15 Des 2026): DIMM CAI-MRX32G1RE5 End-of-Sale 11 Jan 2027,
+//    last ship 11 Apr 2027, belum ada produk migrasi
 //  - AI POD Ordering Guide; AI POD 2-8-9-400 BOM (17 Sep 2026); AI POD Training Design Guide (Jan 2026)
 const CISCO = {
   refDate: '28 Okt 2026',
@@ -1057,6 +1059,7 @@ function buildBoQCisco(R){
   notes.unshift(`SKU mengacu dokumen resmi Cisco per ${CISCO.refDate}. Validasi konfigurasi akhir, ketersediaan, dan harga lewat Cisco Commerce (CCW) atau partner Cisco.`);
   notes.push('C885A M8 dengan H200 dan MI300X sudah End-of-Sale (25 Jun 2026); GPU tersebut dipetakan ke B300 (C880A M8) atau MI350X (C885A M8).');
   notes.push('C885A M8 dengan MI350X juga sudah End-of-Sale (15 Okt 2026, last ship 15 Jan 2027, EOL15967). Cisco menganjurkan migrasi ke UCS C845A dengan AMD Instinct MI350P; PID pengganti belum tercantum, konfirmasi lewat CCW/partner Cisco sebelum memesan C885A.');
+  notes.push('DIMM 32GB CAI-MRX32G1RE5 masuk End-of-Sale per 11 Jan 2027 (last ship 11 Apr 2027, EOL16017) tanpa produk migrasi; untuk pesanan setelah tanggal itu pilih kapasitas DIMM lain yang setara lewat CCW/partner Cisco.');
   notes.push('Hardware support (Solution Support / CX Success Track) dipilih per baris di CCW dan diselaraskan dengan masa lisensi software.');
   return {vendor:'Cisco AI POD', ref:`dokumen resmi Cisco per ${CISCO.refDate}`, lines: head.concat(L), notes, subs, T: {...T, switches, racks}};
 }
