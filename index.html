@@ -385,27 +385,32 @@ const GPUS = [
   {id:'mi300x', name:'AMD Instinct MI300X 192GB',         mem:192, bw:5.3,  bf16:1307, fp8:2615, tdp:750,  price:20000, form:'OAM',  fast:true},
   {id:'mi350x', name:'AMD Instinct MI350X 288GB',         mem:288, bw:8.0,  bf16:2300, fp8:4600, tdp:1000, price:25000, form:'OAM',  fast:true},
 ];
-// Katalog model: diambil dari Hugging Face (trending text-generation & image-text-to-text, 15 Des 2026).
+// Katalog model: diambil dari Hugging Face (trending text-generation & image-text-to-text, 22 Des 2026).
 // Arsitektur dibaca dari config.json tiap repo; total parameter dari metadata safetensors.
 // kvLayers = layer attention penuh (KV tumbuh dengan konteks); swLayers/swWindow = layer sliding window.
-const HF_DATE = '15 Des 2026';
+const HF_DATE = '22 Des 2026';
 const MODELS = [
   // --- trending
+  {id:'nemochonk-nano', g:'trend', hf:'mistralai/NemoChonk-Nano-95B-A7B-Preview', name:'Mistral 5 Nano (NemoChonk 95B-A7B, MoE)', params:95.2,  active:6.7,   layers:72, hidden:3072, kvHeads:1,  headDim:256, kvLayers:8},
   {id:'dsv41-flash-1214',g:'trend', hf:'deepseek-ai/DeepSeek-V4.1-Flash-1214',  name:'DeepSeek-V4.1-Flash-1214 763B (MoE)',params:763.21, active:33.99, layers:40, hidden:5120, kvHeads:1,  headDim:512, kvLayers:31, swLayers:40, swWindow:128, mla:true},
+  {id:'muse-glimmer15', g:'trend', hf:'meta-models/Muse-Glimmer-1.5-30B',       name:'Muse Glimmer 1.5 30B',              params:29.78,  active:29.78, layers:52, hidden:6656, kvHeads:2,  headDim:128, kvLayers:13, swLayers:39, swWindow:2048},
   {id:'qwen4-35b-a3b',  g:'trend', hf:'Qwen/Qwen4-35B-A3B',                     name:'Qwen4 35B-A3B (MoE)',               params:56.82,  active:3,     layers:40, hidden:2048, kvHeads:2,  headDim:256, kvLayers:10},
+  {id:'nemochonk-flash',g:'trend', hf:'mistralai/NemoChonk-Flash-422B-A24B-Preview',name:'Mistral 5 Flash (NemoChonk 422B-A24B, MoE)',params:422.1,active:24.1, layers:92, hidden:5632, kvHeads:1,  headDim:256, kvLayers:12},
+  {id:'nemotron-cascade3',g:'trend',hf:'nvidia/Nemotron-Labs-Cascade-3-30B-A3B', name:'Nemotron Cascade-3 30B-A3B (MoE)',  params:31.58,  active:3,     layers:52, hidden:2688, kvHeads:2,  headDim:128, kvLayers:6},
+  {id:'relic-y2k-20b',  g:'trend', hf:'GeneralReasoning/Relic-Y2K-20B-Chat',     name:'Relic-Y2K 20B Chat',                params:20.36,  active:20.36, layers:50, hidden:4480, kvHeads:8,  headDim:128, kvLayers:10, swLayers:40, swWindow:1024},
+  {id:'inkling2-mini',  g:'trend', hf:'thinkingmachines/Inkling-2-Mini',        name:'Inkling-2-Mini 26B (MoE)',          params:26.39,  active:2.98,  layers:24, hidden:2304, kvHeads:8,  headDim:128, kvLayers:24},
+  {id:'kimi-k31-pro',   g:'trend', hf:'moonshotai/Kimi-K3.1-Pro',               name:'Kimi K3.1 Pro 2,8T (MoE)',          params:2780.11,active:64.22, layers:93, hidden:7168, kvHeads:1,  headDim:576, kvLayers:93, mla:true},
   {id:'nanbeige43-3b',  g:'trend', hf:'Nanbeige/Nanbeige4.3-3B',                name:'Nanbeige4.3 3B',                    params:4.17,   active:4.17,  layers:22, hidden:3072, kvHeads:8,  headDim:128, kvLayers:22},
   {id:'ergo',     g:'trend', hf:'Amazon-FMR/Ergo',                           name:'Ergo 1,1T (MoE)',                  params:1105.55, active:43.62, layers:64, hidden:8192, kvHeads:8,   headDim:128, kvLayers:64},
-  {id:'inkling2-mini',  g:'trend', hf:'thinkingmachines/Inkling-2-Mini',        name:'Inkling-2-Mini 26B (MoE)',          params:26.39,  active:2.98,  layers:24, hidden:2304, kvHeads:8,  headDim:128, kvLayers:24},
-  {id:'dsv41-flash-1017',g:'trend', hf:'deepseek-ai/DeepSeek-V4.1-Flash-1017',  name:'DeepSeek-V4.1-Flash-1017 763B (MoE)',params:763.21, active:33.99, layers:40, hidden:5120, kvHeads:1,  headDim:512, kvLayers:31, swLayers:40, swWindow:128, mla:true},
-  {id:'kimi-k31-pro',   g:'trend', hf:'moonshotai/Kimi-K3.1-Pro',               name:'Kimi K3.1 Pro 2,8T (MoE)',          params:2780.11,active:64.22, layers:93, hidden:7168, kvHeads:1,  headDim:576, kvLayers:93, mla:true},
-  {id:'minicpm5-15b',   g:'trend', hf:'openbmb/MiniCPM5-15B-A2.5B',             name:'MiniCPM5 15B-A2.5B (MoE)',          params:15,     active:2.5,   layers:28, hidden:2048, kvHeads:2,  headDim:128, kvLayers:28},
-  {id:'qwen38-27b',     g:'trend', hf:'Qwen/Qwen3.8-27B',                       name:'Qwen3.8 27B',                       params:27.78,  active:27.78, layers:64, hidden:5120, kvHeads:4,  headDim:256, kvLayers:16},
-  {id:'qwen38-flash',   g:'trend', hf:'Qwen/Qwen3.8-Flash-Next',                name:'Qwen3.8 Flash-Next 180B (MoE)',     params:180,    active:8.08,  layers:48, hidden:2560, kvHeads:2,  headDim:256, kvLayers:12},
-  {id:'bienenelfe-mini',g:'trend', hf:'Aleph-Alpha/Bienenelfe-Mini',            name:'Bienenelfe Mini 12B (MoE)',         params:11.92,  active:0.78,  layers:50, hidden:1024, kvHeads:2,  headDim:128, kvLayers:10, swLayers:40, swWindow:513},
-  {id:'glm53',          g:'trend', hf:'zai-org/GLM-5.3',                        name:'GLM-5.3 753B (MoE)',                params:753.33, active:41.61, layers:78, hidden:6144, kvHeads:1,  headDim:576, kvLayers:78, mla:true},
+  {id:'dsv41-flash',    g:'trend', hf:'deepseek-ai/DeepSeek-V4.1-Flash',        name:'DeepSeek-V4.1-Flash 763B (MoE)',    params:763.21, active:33.99, layers:40, hidden:5120, kvHeads:1,  headDim:512, kvLayers:31, swLayers:40, swWindow:128, mla:true},
+  {id:'muse-glimmer',   g:'trend', hf:'meta-models/Muse-Glimmer-30B',           name:'Muse Glimmer 30B',                  params:29.78,  active:29.78, layers:52, hidden:6656, kvHeads:2,  headDim:128, kvLayers:13, swLayers:39, swWindow:2048},
   {id:'lfm3-17b',       g:'trend', hf:'LiquidAI/LFM3-1.7B',                     name:'LFM3 1.7B',                         params:1.73,   active:1.73,  layers:24, hidden:2048, kvHeads:4,  headDim:128, kvLayers:6,  swLayers:5,  swWindow:256},
-  {id:'nanbeige43-33b', g:'trend', hf:'Nanbeige/Nanbeige4.3-33B',               name:'Nanbeige4.3 33B',                   params:33.12,  active:33.12, layers:52, hidden:7168, kvHeads:8,  headDim:128, kvLayers:52},
+  {id:'glm53',          g:'trend', hf:'zai-org/GLM-5.3',                        name:'GLM-5.3 753B (MoE)',                params:753.33, active:41.61, layers:78, hidden:6144, kvHeads:1,  headDim:576, kvLayers:78, mla:true},
+  {id:'minicpm5-15b',   g:'trend', hf:'openbmb/MiniCPM5-15B-A2.5B',             name:'MiniCPM5 15B-A2.5B (MoE)',          params:15,     active:2.5,   layers:28, hidden:2048, kvHeads:2,  headDim:128, kvLayers:28},
+  {id:'bienenelfe-mini',g:'trend', hf:'Aleph-Alpha/Bienenelfe-Mini',            name:'Bienenelfe Mini 12B (MoE)',         params:11.92,  active:0.78,  layers:50, hidden:1024, kvHeads:2,  headDim:128, kvLayers:10, swLayers:40, swWindow:513},
+  {id:'dsv4-pro',       g:'trend', hf:'deepseek-ai/DeepSeek-V4-Pro',            name:'DeepSeek-V4-Pro 1,6T (MoE)',        params:1598.84,active:87.31, layers:61, hidden:7168, kvHeads:1,  headDim:512, kvLayers:7.74, swLayers:61, swWindow:128, mla:true},
   // --- populer & banyak dipakai di enterprise
+  {id:'qwen38-27b',     g:'pop',   hf:'Qwen/Qwen3.8-27B',                       name:'Qwen3.8 27B',                       params:27.78,  active:27.78, layers:64, hidden:5120, kvHeads:4,  headDim:256, kvLayers:16},
   {id:'gptoss-20b',     g:'pop', hf:'openai/gpt-oss-20b',                       name:'gpt-oss-20b (MoE)',                 params:20.91,  active:3.6,   layers:24, hidden:2880, kvHeads:8,  headDim:64,  kvLayers:12, swLayers:12, swWindow:128},
   {id:'gptoss-120b',    g:'pop', hf:'openai/gpt-oss-120b',                      name:'gpt-oss-120b (MoE)',                params:116.83, active:5.1,   layers:36, hidden:2880, kvHeads:8,  headDim:64,  kvLayers:18, swLayers:18, swWindow:128},
   {id:'qwen3-8b',       g:'pop', hf:'Qwen/Qwen3-8B',                            name:'Qwen3 8B',                          params:8.19,   active:8.19,  layers:36, hidden:4096, kvHeads:8,  headDim:128, kvLayers:36},
@@ -793,17 +798,17 @@ function buildReport(){
 // Setiap vendor punya fungsi build(R) yang mengubah hasil sizing menjadi baris BoQ {sec, pid, desc, qty, note}.
 // Untuk menambah Dell / HPE / Supermicro: tambahkan entri di VENDORS dan aktifkan opsinya di <select id="vendor">.
 //
-// Sumber SKU Cisco (dicek 28 Okt 2026):
+// Sumber SKU Cisco (dicek 22 Des 2026):
 //  - Spec sheet UCS C845A M8 AI Server, rev A.14 (19 Okt 2026)
 //  - Spec sheet UCS C880A M8 (HGX B300), rev A.6 (16 Okt 2026)
 //  - Data sheet UCS C885A M8 (MI350X), 14 Jul 2026; EoS C885A H200/MI300X per 25 Jun 2026
 //  - EoL bulletin EOL15967 (amended): C885A M8 MI350X (UCSC-885A-M8-M351..M356) End-of-Sale 15 Okt 2026,
-//    last ship 15 Jan 2027; migrasi resmi ke UCS C845A dengan AMD Instinct MI350P (PID pengganti belum dicantumkan)
+//    last ship 15 Jan 2027; migrasi resmi ke UCS C845A dengan AMD Instinct MI350P (GPU CAI-GPU-MI350P, spec sheet C845A rev A.14)
 //  - EoL bulletin EOL16017 (11 Des 2026, dicek 15 Des 2026): DIMM CAI-MRX32G1RE5 End-of-Sale 11 Jan 2027,
 //    last ship 11 Apr 2027, belum ada produk migrasi
 //  - AI POD Ordering Guide; AI POD 2-8-9-400 BOM (17 Sep 2026); AI POD Training Design Guide (Jan 2026)
 const CISCO = {
-  refDate: '28 Okt 2026',
+  refDate: '22 Des 2026',
   // GPU di luar portofolio Cisco AI POD saat ini -> GPU Cisco terdekat
   sub: {l4:'l40s', a100:'h200nvl', h100:'b300', h200:'b300', b200:'b300', mi300x:'mi350x'},
   platform: {l40s:'c845a', rtx6kb:'c845a', h200nvl:'c845a', b300:'c880a', mi350x:'c885a'},
@@ -1058,7 +1063,7 @@ function buildBoQCisco(R){
 
   notes.unshift(`SKU mengacu dokumen resmi Cisco per ${CISCO.refDate}. Validasi konfigurasi akhir, ketersediaan, dan harga lewat Cisco Commerce (CCW) atau partner Cisco.`);
   notes.push('C885A M8 dengan H200 dan MI300X sudah End-of-Sale (25 Jun 2026); GPU tersebut dipetakan ke B300 (C880A M8) atau MI350X (C885A M8).');
-  notes.push('C885A M8 dengan MI350X juga sudah End-of-Sale (15 Okt 2026, last ship 15 Jan 2027, EOL15967). Cisco menganjurkan migrasi ke UCS C845A dengan AMD Instinct MI350P; PID pengganti belum tercantum, konfirmasi lewat CCW/partner Cisco sebelum memesan C885A.');
+  notes.push('C885A M8 dengan MI350X juga sudah End-of-Sale (15 Okt 2026, last ship 15 Jan 2027, EOL15967). Cisco menganjurkan migrasi ke UCS C845A dengan AMD Instinct MI350P; PID GPU-nya CAI-GPU-MI350P (spec sheet C845A rev A.14); konfirmasi konfigurasi lewat CCW/partner Cisco sebelum memesan C885A.');
   notes.push('DIMM 32GB CAI-MRX32G1RE5 masuk End-of-Sale per 11 Jan 2027 (last ship 11 Apr 2027, EOL16017) tanpa produk migrasi; untuk pesanan setelah tanggal itu pilih kapasitas DIMM lain yang setara lewat CCW/partner Cisco.');
   notes.push('Hardware support (Solution Support / CX Success Track) dipilih per baris di CCW dan diselaraskan dengan masa lisensi software.');
   return {vendor:'Cisco AI POD', ref:`dokumen resmi Cisco per ${CISCO.refDate}`, lines: head.concat(L), notes, subs, T: {...T, switches, racks}};
@@ -1270,19 +1275,19 @@ DELL.platform.mi350x = function(X, sec, gid, n, o){
 };
 
 /* ---------- HPE ---------- */
-// Sumber: HPE QuickSpecs ProLiant Compute DL380a Gen12 (a00047453enw) dan ProLiant Compute XD685 (a00073553enw, V11 Jan 2026);
-// switch AI fabric: HPE Juniper Networking QFX5240 (dokumentasi Juniper). Dicek 27 Okt 2026.
+// Sumber: HPE QuickSpecs ProLiant Compute DL380a Gen12 (a00047453enw, V21 2 Nov 2026) dan ProLiant Compute XD685 (a00073553enw, V15 Agu 2026);
+// switch AI fabric: HPE Juniper Networking QFX5240 (dokumentasi Juniper). Dicek 22 Des 2026.
 const HPE_CPU_XEON = { serve:[[32,'P74573-B21','Intel Xeon 6730P 2.5GHz 32C 250W'],[48,'P73829-B21','Intel Xeon 6740P 2.1GHz 48C 270W'],[64,'P73832-B21','Intel Xeon 6760P 2.2GHz 64C 330W'],[86,'P73837-B21','Intel Xeon 6787P 2.0GHz 86C 350W']],
                        train:[[32,'P74576-B21','Intel Xeon 6737P 2.9GHz 32C 270W'],[48,'P73831-B21','Intel Xeon 6747P 2.7GHz 48C 330W'],[64,'P73834-B21','Intel Xeon 6767P 2.4GHz 64C 350W'],[86,'P73837-B21','Intel Xeon 6787P 2.0GHz 86C 350W']] };
 const HPE_DIMM_DL = [[32,'P69727-B21','HPE 32GB DDR5-6400 RDIMM'],[64,'P69728-B21','HPE 64GB DDR5-6400 RDIMM'],[96,'P69729-B21','HPE 96GB DDR5-6400 RDIMM'],[128,'P69730-B21','HPE 128GB DDR5-6400 RDIMM'],[256,'P73447-B21','HPE 256GB DDR5-6400 3DS RDIMM']];
-const HPE_E3S_DL = [[3.84,'P57799-B21','HPE 3.84TB NVMe Gen5 RI E3.S PM1743'],[7.68,'P57803-B21','HPE 7.68TB NVMe Gen5 RI E3.S PM1743'],[15.36,'P57807-B21','HPE 15.36TB NVMe Gen5 RI E3.S PM1743']];
+const HPE_E3S_DL = [[3.84,'P78789-B21','HPE 3.84TB NVMe Gen5 RI E3.S PM1753'],[7.68,'P78791-B21','HPE 7.68TB NVMe Gen5 RI E3.S PM1753'],[15.36,'P57807-B21','HPE 15.36TB NVMe Gen5 RI E3.S PM1743']];
 const HPE_CPU_EPYC = [[32,'P73364-B21','AMD EPYC 9355 32C'],[48,'P73361-B21','AMD EPYC 9455 48C'],[64,'P73377-B21','AMD EPYC 9575F 64C'],[96,'P73357-B21','AMD EPYC 9655 96C']];
-const HPE_DIMM_XD = [[64,'P64986-H21','HPE 64GB DDR5-6400 RDIMM'],[96,'P64987-H21','HPE 96GB DDR5-6400 RDIMM'],[128,'P64988-H21','HPE 128GB DDR5-6400 RDIMM'],[256,'S5F74A','HPE XD 256GB DDR5-6400 3DS RDIMM']];
+const HPE_DIMM_XD = [[64,'P64986-H21','HPE 64GB DDR5-6400 RDIMM'],[96,'P64987-H21','HPE 96GB DDR5-6400 RDIMM'],[128,'P64988-H21','HPE 128GB DDR5-6400 RDIMM']];
 const HPE_E3S_XD = [[3.84,'S4X30A','HPE XD685 3.84TB NVMe RI E3.S'],[7.68,'S4X32A','HPE XD685 7.68TB NVMe RI E3.S'],[15.36,'S4X33A','HPE XD685 15.36TB NVMe RI E3.S']];
 const pickT = (list, need) => list.find(x=>x[0] >= need) || list[list.length-1];
 const HPE = {
   name:'HPE Private Cloud AI / ProLiant', short:'HPE', ph:'(konfigurator HPE)',
-  ref:'HPE QuickSpecs ProLiant Compute DL380a Gen12 dan XD685 (V11, Jan 2026), HPE Juniper QFX5240, per 27 Okt 2026',
+  ref:'HPE QuickSpecs ProLiant Compute DL380a Gen12 (V21, Nov 2026) dan XD685 (V15, Agu 2026), HPE Juniper QFX5240, per 22 Des 2026',
   sub:{a100:'h200nvl', h100:'h200', mi300x:'mi350x'},
   smallHgxToPcie:true,
   gpuLabel:{mi350x:'AMD Instinct MI355X 288GB'},
@@ -1296,7 +1301,7 @@ const HPE = {
   mgmtCluster:[[null,'HPE ProLiant Compute DL360 Gen12 1U (control plane OpenShift)',3,'3 node HA']],
   mgmtSw(X, sec, n){
     const com = {1:'R7A10AAE', 3:'R7A11AAE', 5:'R7A12AAE'}[X.term];
-    X.add(sec, com, `HPE Compute Ops Management Enhanced ${X.term} tahun (SaaS)`, n);
+    X.add(sec, com, `HPE Compute Ops Management Standard ${X.term} tahun (SaaS)`, n);
     X.add(sec, X.term===1 ? '512485-B21' : 'BD505A', `HPE iLO Advanced 1-server license, ${X.term===1?1:3} tahun support`, n);
   },
   nvaie:[null], rh:[null],
@@ -1308,12 +1313,15 @@ const HPE = {
   },
   storage:[null,'HPE Alletra Storage MP X10000 / GreenLake for File Storage'],
   rack:[null,'HPE Advanced Series Rack 42U 600x1200 + PDU'],
-  extraNotes:['Item bertanda "(konfigurator HPE)" belum tercantum di QuickSpecs yang dirujuk (mis. part number RTX PRO 6000, optik, lisensi NVAIE); pilih lewat HPE One Config Advanced (OCA).',
-    'XD685 untuk B300 dan MI355X memakai pendinginan cairan langsung (DLC) sehingga butuh CDU dan pipa air di ruang server.'],
+  extraNotes:['Item bertanda "(konfigurator HPE)" belum tercantum di QuickSpecs yang dirujuk (mis. optik, lisensi NVAIE); pilih lewat HPE One Config Advanced (OCA).',
+    'XD685 untuk B300 dan MI355X memakai pendinginan cairan langsung (DLC) sehingga butuh CDU dan pipa air di ruang server.',
+    'P65333-B21 (NIC 2x200GbE untuk DL380a) tidak lagi tercantum di QuickSpecs DL380a V21 dan penggantinya belum disebut HPE; konfirmasi lewat OCA sebelum memesan.',
+    'DL380a dengan 8x RTX PRO 6000 butuh Front Chassis Fan Module Kit P79656-B21 dan Front Panel Kit P79660-B21 (QuickSpecs V21); XD685 B200 dengan 12 PSU butuh B200 FIO Power Expansion Kit S6V19A (QuickSpecs V15). Kit ini belum dihitung di BoQ.',
+    'Opsi DIMM 256GB sudah dihapus dari QuickSpecs XD685, sehingga memori XD685 di BoQ dibatasi 3 TB (24x 128GB) per server.'],
 };
 HPE.platform.l4 = HPE.platform.l40s = HPE.platform.rtx6kb = HPE.platform.h200nvl = function(X, sec, gid, n, o){
   const {nodes, per} = packPcie(n, gid==='l4'?16:8, gid==='l4' ? [2,4,8,16] : [2,4,8]);
-  const gpuPid = {l4:'S0K89C', l40s:'S2L70C', h200nvl:'S3U30C', rtx6kb:null}[gid];
+  const gpuPid = {l4:'S0K89C', l40s:'S2L70C', h200nvl:'S3U30C', rtx6kb:'S6A73C'}[gid];
   const cpu = pickT(HPE_CPU_XEON[o.train?'train':'serve'], (o.cores||64)/2);
   const d = HPE_DIMM_DL.find(x=>16*x[0] >= (o.ram||0)) || HPE_DIMM_DL[HPE_DIMM_DL.length-1];
   const need = Math.max(3.84, o.nvme||0), drv = need<=7.68 ? HPE_E3S_DL[0] : need<=30.72 ? HPE_E3S_DL[1] : HPE_E3S_DL[2];
@@ -1329,8 +1337,8 @@ HPE.platform.l4 = HPE.platform.l40s = HPE.platform.rtx6kb = HPE.platform.h200nvl
   X.add(sec, drv[1], drv[2], nodes*drvN, `${fmt(drvN*drv[0],1)} TB data/server`);
   nicLines(X, sec, nodes, o.ew ? Math.min(4, per/2) : 0, 1, 'HPE IB NDR/Ethernet 400Gb 1-port OSFP MCX75310AAS-NEAT (east-west)',
     'HPE IB NDR200/Ethernet 200GbE 2-port QSFP112 MCX755106AC-HEAT (north-south)', 'HPE BlueField-3 B3220 DPU 2x200Gb QSFP112 (north-south)',
-    {ew:'P45641-B23', ns:'P65333-B21', dpu:'P66386-H21'});
-  if(X.nsSel==='dpu') X.add(sec, 'P74722-B21', 'HPE ProLiant Compute DL380a Gen12 DPU Enablement Kit', nodes);
+    {ew:'P45641-H24', ns:'P65333-B21', dpu:'P66386-H21'});
+  if(X.nsSel==='dpu') X.add(sec, 'P74722-B21', 'HPE ProLiant Compute DL380a Gen12 Rear PCIe 5-slot Cable Kit (syarat DPU)', nodes);
   X.add(sec, 'P10106-B21', 'Intel E810-XXVDA2 10/25Gb 2-port SFP28 OCP3 (manajemen)', nodes);
   X.add(sec, 'P67248-B21', 'HPE 3200W M-CRPS Titanium Hot Plug Power Supply Kit', nodes*(per>4?8:5), per>4?'8 PSU untuk 8 GPU DW':'5 PSU untuk 2/4 GPU DW');
   X.T.servers += nodes; X.T.dl = (X.T.dl||0) + nodes; X.T.gpus += nodes*per; X.T.nvGpus += nodes*per;
@@ -1340,7 +1348,7 @@ function hpeXd(X, sec, n, o, kind){
   const nodes = ceil(n/8);
   const cfg = {
     h200:{base:['S4Q28A','HPE ProLiant Compute XD685 air-cooled base (6U)'], acc:['S3P89A','NVIDIA HGX H200 141GB 8-GPU FIO Accelerator for HPE Cray XD'], kit:null, psu:6, ru:6, kw:10.5},
-    b200:{base:['S4R96A','HPE ProLiant Compute XD685 DLC base (5U)'], acc:['S3W20A','NVIDIA B200 192GB 8-GPU DLC FIO Accelerator for HPE ProLiant Compute XD'], kit:[null,'HPE XD685 B200 DLC Cooling Kit'], psu:12, ru:5, kw:12},
+    b200:{base:['S4R96A','HPE ProLiant Compute XD685 DLC base (5U)'], acc:['S3W20A','NVIDIA B200 192GB 8-GPU DLC FIO Accelerator for HPE ProLiant Compute XD'], kit:['S4X40A','HPE ProLiant Compute XD685 B200 Direct Liquid Cooling Power Enablement Kit'], psu:12, ru:5, kw:12},
     b300:{base:['S6Y07A','HPE ProLiant Compute XD685 B300 DLC High Power base (5U)'], acc:['S4W08A','NVIDIA HGX B300 288GB 8-GPU DLC FIO Accelerator for HPE ProLiant Compute XD'], kit:['S4X39A','HPE Cray XD685 B300 Direct Liquid Cooling Kit'], psu:12, ru:5, kw:14.5},
     mi350x:{base:['S4R96A','HPE ProLiant Compute XD685 DLC base (5U)'], acc:['S6J64A','AMD Instinct MI355X 288GB 8-GPU DLC FIO Accelerator for HPE'], kit:['S6M06A','HPE ProLiant Compute XD685 MI355X Direct Liquid Cooling Kit'], psu:12, ru:5, kw:14},
   }[kind];
