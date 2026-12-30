@@ -11,8 +11,8 @@ lewat dropdown di bagian BoQ:
 |---|---|---|
 | Cisco AI POD | UCS C845A M8 (PCIe), C880A M8 (HGX B300), C885A M8 (MI350X), Nexus 9300/9364E-SG2 | Spec sheet & AI POD Ordering Guide (Okt 2026) |
 | Dell AI Factory | PowerEdge XE7745 (PCIe), XE9780 (HGX B200/B300), XE9785 (MI355X), PowerSwitch Z9864F/Z9432F | Spesifikasi dell.com; kode pesanan dari konfigurator Dell |
-| HPE | ProLiant Compute DL380a Gen12 (PCIe), XD685 (H200/B200/B300/MI355X), Juniper QFX5240/QFX5130 | HPE QuickSpecs (part number lengkap) |
-| Supermicro | SYS-522GA-NRT / AS-4125GS-TNRT (PCIe), SYS-822GS-NB3RT (HGX B300), AS-8126GS-TNMR (MI350X), NVIDIA Spectrum | Datasheet Supermicro |
+| HPE | ProLiant Compute DL380a Gen12 (PCIe), DL385 Gen11 (MI350P), XD685 (H200/B200/B300/MI355X), Juniper QFX5240/QFX5130 | HPE QuickSpecs (part number lengkap) |
+| Supermicro | SYS-522GA-NRT / AS-4125GS-TNRT (PCIe), AS-5126GS-TNRT (MI350P), SYS-822GS-NB3RT (HGX B300), AS-8126GS-TNMR (MI350X), NVIDIA Spectrum | Datasheet Supermicro |
 
 BoQ mencakup server, CPU, memori, GPU, drive, NIC, optik, switch frontend/backend/OOB, manajemen,
 NVIDIA AI Enterprise, Red Hat OpenShift, layanan/support, storage bersama, dan rak. Item yang part number-nya

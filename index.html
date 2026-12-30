@@ -377,6 +377,7 @@ const GPUS = [
   {id:'l40s',   name:'NVIDIA L40S 48GB',                  mem:48,  bw:0.864,bf16:362,  fp8:733,  tdp:350,  price:9500,  form:'PCIe', fast:false},
   {id:'rtx6kb', name:'NVIDIA RTX PRO 6000 Blackwell 96GB',mem:96,  bw:1.79, bf16:500,  fp8:1000, tdp:600,  price:9800,  form:'PCIe', fast:false},
   {id:'h200nvl',name:'NVIDIA H200 NVL 141GB (PCIe)',      mem:141, bw:4.8,  bf16:836,  fp8:1671, tdp:600,  price:31000, form:'PCIe', fast:false},
+  {id:'mi350p', name:'AMD Instinct MI350P 144GB (PCIe)',  mem:144, bw:4.0,  bf16:1150, fp8:2300, tdp:600,  price:27000, form:'PCIe', fast:false},
   {id:'a100',   name:'NVIDIA A100 SXM 80GB',              mem:80,  bw:2.04, bf16:312,  fp8:312,  tdp:400,  price:17000, form:'SXM',  fast:true},
   {id:'h100',   name:'NVIDIA H100 SXM 80GB',              mem:80,  bw:3.35, bf16:989,  fp8:1979, tdp:700,  price:30000, form:'SXM',  fast:true},
   {id:'h200',   name:'NVIDIA H200 SXM 141GB',             mem:141, bw:4.8,  bf16:989,  fp8:1979, tdp:700,  price:35000, form:'SXM',  fast:true},
@@ -426,6 +427,7 @@ const MODELS = [
   {id:'dsr1',           g:'pop', hf:'deepseek-ai/DeepSeek-R1',                  name:'DeepSeek-R1 685B (MoE)',            params:684.49, active:37,    layers:61, hidden:7168, kvHeads:1,  headDim:576, kvLayers:61, mla:true},
   {id:'custom',         g:'custom', name:'Model kustom (dari link Hugging Face)…'}
 ];
+const isNvidia = id => GPUS.find(g=>g.id===id).name.startsWith('NVIDIA');   // lisensi NVIDIA AI Enterprise hanya untuk GPU NVIDIA
 let CUSTOM_HF = '';   // repo terakhir yang berhasil dibaca untuk model kustom
 const EMB = {'bge-m3':{name:'BGE-M3',p:0.57,dim:1024},'e5':{name:'multilingual-e5-large',p:0.56,dim:1024},'nomic':{name:'nomic-embed-text v1.5',p:0.14,dim:768},'qwen3emb':{name:'Qwen3-Embedding-8B',p:8,dim:4096}};
 const USECASE = {chat:{inTok:1500,outTok:400,tps:20,ttft:2},code:{inTok:4000,outTok:600,tps:30,ttft:1.5},sum:{inTok:12000,outTok:800,tps:15,ttft:6},agent:{inTok:8000,outTok:1000,tps:25,ttft:3}};
@@ -813,13 +815,14 @@ const CISCO = {
   refDate: '30 Des 2026',
   // GPU di luar portofolio Cisco AI POD saat ini -> GPU Cisco terdekat
   sub: {l4:'l40s', a100:'h200nvl', h100:'b300', h200:'b300', b200:'b300', mi300x:'mi350x'},
-  platform: {l40s:'c845a', rtx6kb:'c845a', h200nvl:'c845a', b300:'c880a', mi350x:'c885a'},
+  platform: {l40s:'c845a', rtx6kb:'c845a', h200nvl:'c845a', mi350p:'c845a', b300:'c880a', mi350x:'c885a'},
   c845gpu: {
     l40s:   ['CAI-GPU-L40S',     'NVIDIA L40S 350W 48GB 2-slot FHFL GPU'],
     rtx6kb: ['CAI-GPU-RTXP6000', 'NVIDIA RTX PRO 6000 600W 96GB 2-slot FHFL GPU'],
     h200nvl:['CAI-GPU-H200-NVL', 'NVIDIA H200 NVL 600W 141GB 2-slot FHFL GPU'],
+    mi350p: ['CAI-GPU-MI350P',   'AMD Instinct MI350P 600W 144GB 2-slot FHFL GPU'],
   },
-  // Rekomendasi memori minimum Cisco per jumlah GPU (spec sheet C845A, Tabel 8)
+  // Rekomendasi memori minimum Cisco per jumlah GPU (spec sheet C845A, Tabel 8). MI350P belum ada di tabel itu.
   c845minRam: {l40s:{2:256,4:384,6:768,8:768}, rtx6kb:{2:384,4:768,6:1024,8:2048}, h200nvl:{2:1024,4:2048,6:3072,8:4096}},
   c845cpu: {
     serve: [[32,'CAI-CPU-A9355','AMD EPYC 9355 32C 3.55GHz 280W'],[48,'CAI-CPU-A9455','AMD EPYC 9455 48C 3.15GHz 300W'],[64,'CAI-CPU-A9555','AMD EPYC 9555 64C 3.2GHz 360W'],[96,'CAI-CPU-A9655','AMD EPYC 9655 96C 2.6GHz 400W']],
@@ -857,7 +860,7 @@ function buildBoQCisco(R){
     const [gpid, gdesc] = CISCO.c845gpu[gid];
     const cpuList = CISCO.c845cpu[opt.train?'train':'serve'];
     const cpu = cpuList.find(x=>x[0] >= (opt.cores||64)/2) || cpuList[cpuList.length-1];
-    const needRam = Math.max(opt.ram||0, CISCO.c845minRam[gid][per]||0);
+    const needRam = Math.max(opt.ram||0, CISCO.c845minRam[gid]?.[per]||0);
     let dimmN = 16, dimm = CISCO.c845dimm.find(d=>16*d[0] >= needRam);
     if(!dimm){ dimmN = 32; dimm = CISCO.c845dimm[CISCO.c845dimm.length-1]; }
     const needTB = Math.max(3.84, opt.nvme||0);
@@ -887,7 +890,8 @@ function buildBoQCisco(R){
     add(sec, 'CAI-O-ID10GC', 'Intel X710 2x10GbE RJ45 OCP 3.0 (manajemen)', nodes);
     add(sec, 'CAI-845A-PSU', 'UCS C845A M8 3200W AC PSU Titanium', nodes*4, 'N+1');
     add(sec, '(pilih di CCW)', 'Kabel daya C19-C20 sesuai PDU rak', nodes*4);
-    T.servers += nodes; T.gpus += nodes*per; T.nvGpus += nodes*per; T.ns200 += nodes*2;
+    if(gid==='mi350p') notes.push('Spec sheet C845A rev A.14 belum mencantumkan rekomendasi memori minimum untuk MI350P; memori mengikuti hasil sizing. Validasi di CCW.');
+    T.servers += nodes; T.gpus += nodes*per; if(isNvidia(gid)) T.nvGpus += nodes*per; T.ns200 += nodes*2;
     T.kw += nodes*(per*GPUS.find(g=>g.id===gid).tdp + 1400)/1000; T.ru += nodes*4;
     return {nodes, per};
   }
@@ -1076,7 +1080,7 @@ function buildBoQCisco(R){
 // software/services, dan placeholder SKU (ph) untuk item yang kodenya hanya keluar dari konfigurator vendor.
 const GPU_DESC = {
   l4:'NVIDIA L4 24GB 72W (single-wide)', l40s:'NVIDIA L40S 48GB 350W', rtx6kb:'NVIDIA RTX PRO 6000 Blackwell Server Edition 96GB 600W',
-  h200nvl:'NVIDIA H200 NVL 141GB 600W',
+  h200nvl:'NVIDIA H200 NVL 141GB 600W', mi350p:'AMD Instinct MI350P 144GB 600W',
 };
 const pickBy = (list, need) => list.find(x=>x[0] >= need) || list[list.length-1];
 function pickDimm(list, slots, needGB){
@@ -1194,6 +1198,7 @@ function buildBoQGeneric(R, V){
 
 /* ---------- Dell ---------- */
 // Sumber: dell.com PowerEdge XE7745 / XE9780 / XE9785, technical guide XE9785, PowerSwitch Z-series (dicek 27 Okt 2026).
+// MI350P di XE7745: blog Dell 7 Mei 2026 dan InfoHub MLPerf Inference v6.1 (28 Okt 2026), dicek 22 Des 2026.
 // Dell tidak mempublikasikan part number; kode pesanan dibuat di konfigurator Dell (OSC / Dell Sales Tool).
 const DELL_CPU_AMD = { serve:[[32,'AMD EPYC 9355 32C 3.55GHz'],[48,'AMD EPYC 9455 48C 3.15GHz'],[64,'AMD EPYC 9555 64C 3.2GHz'],[96,'AMD EPYC 9655 96C 2.6GHz']],
                        train:[[32,'AMD EPYC 9375F 32C 3.85GHz'],[48,'AMD EPYC 9475F 48C 3.65GHz'],[64,'AMD EPYC 9575F 64C 3.3GHz'],[96,'AMD EPYC 9655 96C 2.6GHz']] };
@@ -1229,7 +1234,7 @@ const DELL = {
   extraNotes:['Kolom SKU Dell memuat nama model/opsi. Part number dan kode pesanan dibuat oleh konfigurator Dell (OSC / Dell Sales Tool) setelah konfigurasi dipilih.',
     'XE9785 memakai AMD Instinct MI355X; perhitungan memakai performa MI350X (288GB) sebagai pendekatan konservatif.'],
 };
-DELL.platform.l4 = DELL.platform.l40s = DELL.platform.rtx6kb = DELL.platform.h200nvl = function(X, sec, gid, n, o){
+DELL.platform.l4 = DELL.platform.l40s = DELL.platform.rtx6kb = DELL.platform.h200nvl = DELL.platform.mi350p = function(X, sec, gid, n, o){
   const {nodes, per} = packPcie(n, gid==='l4'?16:8);
   const cpu = pickBy(DELL_CPU_AMD[o.train?'train':'serve'], (o.cores||64)/2);
   const mem = pickDimm(DDR5, 24, o.ram||0), drv = pickDrive(E3S, Math.max(3.84, o.nvme||0));
@@ -1243,7 +1248,7 @@ DELL.platform.l4 = DELL.platform.l40s = DELL.platform.rtx6kb = DELL.platform.h20
   nicLines(X, sec, nodes, o.ew ? Math.min(4, per/2) : 0, 1, 'NVIDIA ConnectX-7 1x400GbE OSFP (east-west)', 'NVIDIA ConnectX-7 2x200GbE QSFP112 (north-south)', 'NVIDIA BlueField-3 B3220 DPU 2x200G (north-south)');
   X.add(sec, null, 'Broadcom 57414 2x25GbE OCP 3.0 (manajemen)', nodes);
   X.add(sec, null, 'PSU 3200W Titanium hot-plug (4+4)', nodes*8);
-  X.T.servers += nodes; X.T.gpus += nodes*per; X.T.nvGpus += nodes*per; X.T.kw += nodes*(per*GPUS.find(g=>g.id===gid).tdp + 1400)/1000; X.T.ru += nodes*4;
+  X.T.servers += nodes; X.T.gpus += nodes*per; if(isNvidia(gid)) X.T.nvGpus += nodes*per; X.T.kw += nodes*(per*GPUS.find(g=>g.id===gid).tdp + 1400)/1000; X.T.ru += nodes*4;
 };
 DELL.platform.b200 = DELL.platform.b300 = function(X, sec, gid, n, o){
   const nodes = ceil(n/8);
@@ -1286,10 +1291,16 @@ const HPE_E3S_DL = [[3.84,'P78789-B21','HPE 3.84TB NVMe Gen5 RI E3.S PM1753'],[7
 const HPE_CPU_EPYC = [[32,'P73364-B21','AMD EPYC 9355 32C'],[48,'P73361-B21','AMD EPYC 9455 48C'],[64,'P73377-B21','AMD EPYC 9575F 64C'],[96,'P73357-B21','AMD EPYC 9655 96C']];
 const HPE_DIMM_XD = [[64,'P64986-H21','HPE 64GB DDR5-6400 RDIMM'],[96,'P64987-H21','HPE 96GB DDR5-6400 RDIMM'],[128,'P64988-H21','HPE 128GB DDR5-6400 RDIMM']];
 const HPE_E3S_XD = [[3.84,'S4X30A','HPE XD685 3.84TB NVMe RI E3.S'],[7.68,'S4X32A','HPE XD685 7.68TB NVMe RI E3.S'],[15.36,'S4X33A','HPE XD685 15.36TB NVMe RI E3.S']];
+// MI350P: QuickSpecs ProLiant DL385 Gen11 (a50004300enw, V51 7 Des 2026) dan AMD Accelerators (c04447905, V20 Agu 2026). Dicek 22 Des 2026.
+// DL380a Gen12 V21 belum mencantumkan MI350P. DIMM 256GB tidak dipakai karena jumlahnya dibatasi di chassis GPU.
+const HPE_CPU_385 = { serve:[[32,'P72657-B21','AMD EPYC 9355 3.55GHz 32C 280W'],[48,'P72654-B21','AMD EPYC 9455 3.15GHz 48C 300W'],[64,'P72653-B21','AMD EPYC 9555 3.2GHz 64C 360W'],[96,'P72650-B21','AMD EPYC 9655 2.6GHz 96C 400W']],
+                      train:[[32,'P72667-B21','AMD EPYC 9375F 3.8GHz 32C 320W'],[48,'P72666-B21','AMD EPYC 9475F 3.65GHz 48C 400W'],[64,'P72758-B21','AMD EPYC 9575F 3.3GHz 64C 400W'],[96,'P72650-B21','AMD EPYC 9655 2.6GHz 96C 400W']] };
+const HPE_DIMM_385 = [[32,'P64985-B21','HPE 32GB DDR5-6400 RDIMM'],[64,'P64986-B21','HPE 64GB DDR5-6400 RDIMM'],[96,'P64987-B21','HPE 96GB DDR5-6400 RDIMM'],[128,'P64988-B21','HPE 128GB DDR5-6400 RDIMM']];
+const HPE_E3S_385 = [[3.84,'P78789-B21','HPE 3.84TB NVMe Gen5 RI E3.S PM1753'],[7.68,'P78791-B21','HPE 7.68TB NVMe Gen5 RI E3.S PM1753'],[15.36,'P78793-B21','HPE 15.36TB NVMe Gen5 RI E3.S PM1753']];
 const pickT = (list, need) => list.find(x=>x[0] >= need) || list[list.length-1];
 const HPE = {
   name:'HPE Private Cloud AI / ProLiant', short:'HPE', ph:'(konfigurator HPE)',
-  ref:'HPE QuickSpecs ProLiant Compute DL380a Gen12 (V21, Nov 2026) dan XD685 (V16, Agu 2026), HPE Juniper QFX5240, per 30 Des 2026',
+  ref:'HPE QuickSpecs ProLiant Compute DL380a Gen12 (V21, Nov 2026), XD685 (V16, Agu 2026), dan DL385 Gen11 (V51, Des 2026), HPE Juniper QFX5240, per 30 Des 2026',
   sub:{a100:'h200nvl', h100:'h200', mi300x:'mi350x'},
   smallHgxToPcie:true,
   gpuLabel:{mi350x:'AMD Instinct MI355X 288GB'},
@@ -1310,7 +1321,8 @@ const HPE = {
   services(X, sec, n){
     if(X.T.dl) X.add(sec, X.term===5 ? 'H47WCE' : X.term===3 ? 'H47TXE' : null, `HPE Tech Care Essential DL380a Gen12, ${X.term} tahun`, X.T.dl);
     if(X.T.xd) X.add(sec, null, `HPE Tech Care Essential/Critical XD685, ${X.term} tahun`, X.T.xd);
-    X.add(sec, 'U4554E', 'HPE ProLiant DL/ML Install Service', X.T.dl || 0);
+    if(X.T.dl385) X.add(sec, null, `HPE Tech Care Essential DL385 Gen11, ${X.term} tahun`, X.T.dl385);
+    X.add(sec, 'U4554E', 'HPE ProLiant DL/ML Install Service', (X.T.dl||0) + (X.T.dl385||0));
     X.add(sec, null, 'HPE Factory Express / instalasi rack & fabric', 1);
   },
   storage:[null,'HPE Alletra Storage MP X10000 / GreenLake for File Storage'],
@@ -1345,6 +1357,38 @@ HPE.platform.l4 = HPE.platform.l40s = HPE.platform.rtx6kb = HPE.platform.h200nvl
   X.add(sec, 'P67248-B21', 'HPE 3200W M-CRPS Titanium Hot Plug Power Supply Kit', nodes*(per>4?8:5), per>4?'8 PSU untuk 8 GPU DW':'5 PSU untuk 2/4 GPU DW');
   X.T.servers += nodes; X.T.dl = (X.T.dl||0) + nodes; X.T.gpus += nodes*per; X.T.nvGpus += nodes*per;
   X.T.kw += nodes*(per*GPUS.find(g=>g.id===gid).tdp + 1300)/1000; X.T.ru += nodes*4;
+};
+// MI350P: DL385 Gen11 GPU CTO 2U, 1-4 GPU, wajib power capping 450W
+HPE.platform.mi350p = function(X, sec, gid, n, o){
+  const {nodes, per} = packPcie(n, 4, [1,2,3,4]);
+  const share = per/ceil(n/ceil(n/8));                // sizing memakai node hingga 8 GPU; bagi core & RAM per GPU
+  const cpu = pickT(HPE_CPU_385[o.train?'train':'serve'], Math.max(32, (o.cores||64)*share/2));
+  const d = pickT(HPE_DIMM_385, (o.ram||0)*share/24);
+  const drv = pickDrive(HPE_E3S_385, Math.max(3.84, o.nvme||0)), drvN = Math.min(8, drv.n);
+  const ew = o.ew ? Math.min(2, ceil(per/2)) : 0;
+  X.add(sec, 'P54198-B21', 'HPE ProLiant DL385 Gen11 GPU CTO Server 2U', nodes, `${per} GPU per server`);
+  X.add(sec, 'S8A40C', 'AMD Instinct MI350P 144GB PCIe Accelerator for HPE', nodes*per, 'dibatasi 450W');
+  X.add(sec, 'P55094-B21', 'HPE DL385 Gen11 4 Double Wide GPU FIO Enablement Kit', nodes);
+  X.add(sec, 'P94841-B21', 'HPE DL385 Gen11 4x GPU Power Cable Kit', nodes);
+  X.add(sec, 'P94054-B21', 'HPE DL385 Gen11 iLO GPU 450W Power Capping FIO Enablement Kit', nodes);
+  X.add(sec, 'P94850-B21', 'HPE DL385 Gen11 2U Max Performance Fan Kit', nodes*6, '1 kipas per kit');
+  X.add(sec, cpu[1], cpu[2], nodes*2, `${cpu[0]*2} core/server`);
+  X.add(sec, null, 'Heat sink 2U dan air baffle DL385 Gen11 sesuai TDP CPU', nodes);
+  X.add(sec, d[1], d[2], nodes*24, `${fmt(24*d[0])} GB/server`);
+  X.add(sec, 'P78279-B21', 'HPE NS204i-u v2 NVMe Hot Plug Boot Optimized Storage Device', nodes);
+  X.add(sec, null, 'Kit kabel/enablement NS204i-u DL3X5 Gen11 sesuai posisi riser', nodes);
+  X.add(sec, 'P62355-B21', 'HPE DL3X5 Gen11 GPU EDSFF FIO Backplane Kit (8 E3.S)', nodes);
+  X.add(sec, drv.d[1], drv.d[2], nodes*drvN, `${fmt(drvN*drv.d[0],1)} TB data/server`);
+  if(ew>1) X.add(sec, 'P68392-B21', 'HPE DL385 Gen11 x16 Slot 5 Secondary Upgrade Riser Kit (slot PCIe ke-3)', nodes);
+  nicLines(X, sec, nodes, ew, 1, 'HPE IB NDR/Ethernet 400Gb 1-port OSFP MCX75310AAS-NEAT (east-west)',
+    'NIC 2x200GbE (north-south)', 'HPE BlueField-3 B3220 DPU 2x200Gb QSFP112 (north-south)', {ew:'P45641-H24', dpu:'P66386-H21'});
+  if(X.nsSel==='dpu') X.add(sec, 'P71949-B21', 'HPE DL385 Gen11 DPU Power Cable Kit untuk BlueField-3', nodes);
+  X.add(sec, 'P10106-B21', 'Intel E810-XXVDA2 10/25Gb 2-port SFP28 OCP3 (manajemen)', nodes);
+  X.add(sec, null, 'Set PSU Flex Slot hot-plug (jumlah sesuai HPE Power Advisor)', nodes);
+  const warn = 'MI350P di DL385 Gen11 wajib dibatasi 450W. Pada daya itu HPE mencantumkan FP8 1.529 TF dan FP16 672 TF, sedangkan sizing memakai angka 600W (2.300 dan 1.150 TF). Tambah GPU bila beban dibatasi komputasi, terutama fine-tuning dan training.';
+  if(!X.notes.includes(warn)) X.notes.push(warn, 'HPE menargetkan pengiriman pertama MI350P (S8A40C) pada Desember 2026; konfirmasi ketersediaan, batas TDP CPU, dan konfigurasi PSU lewat OCA.');
+  X.T.servers += nodes; X.T.dl385 = (X.T.dl385||0) + nodes; X.T.gpus += nodes*per;
+  X.T.kw += nodes*(per*450 + 1300)/1000; X.T.ru += nodes*2;
 };
 function hpeXd(X, sec, n, o, kind){
   const nodes = ceil(n/8);
@@ -1382,13 +1426,14 @@ HPE.platform.mi350x = (X, s, g, n, o) => hpeXd(X, s, n, o, 'mi350x');
 /* ---------- Supermicro ---------- */
 // Sumber: datasheet resmi Supermicro SYS-522GA-NRT, SYS-822GS-NB3RT, AS-8126GS-TNMR, AS-4125GS-TNRT;
 // adapter AOC-CX766003N-SQ0 / AOC-CX7AH0078-DTZ (katalog Supermicro). Dicek 27 Okt 2026.
+// MI350P: halaman produk AS-5126GS-TNRT (Supported GPU: AMD Instinct MI350P). Dicek 22 Des 2026.
 const SM_DDR5 = [[64,'64GB DDR5-6400 ECC RDIMM'],[96,'96GB DDR5-6400 ECC RDIMM'],[128,'128GB DDR5-6400 ECC RDIMM'],[256,'256GB DDR5-6400 ECC RDIMM']];
 const SM_U2 = [[3.84,'3.84TB NVMe Gen5 U.2'],[7.68,'7.68TB NVMe Gen5 U.2'],[15.36,'15.36TB NVMe Gen5 U.2']];
 const SM_E1S = [[3.84,'3.84TB NVMe Gen5 E1.S'],[7.68,'7.68TB NVMe Gen5 E1.S'],[15.36,'15.36TB NVMe Gen5 E1.S']];
 const SM_NIC = {ew:'AOC-CX766003N-SQ0', ns:'AOC-CX7AH0078-DTZ'};
 const SUPERMICRO = {
   name:'Supermicro', short:'Supermicro', ph:'(Supermicro)',
-  ref:'datasheet resmi Supermicro SYS-522GA-NRT, AS-4125GS-TNRT, SYS-822GS-NB3RT, AS-8126GS-TNMR dan katalog adapter Supermicro, per 27 Okt 2026',
+  ref:'datasheet resmi Supermicro SYS-522GA-NRT, AS-4125GS-TNRT, AS-5126GS-TNRT, SYS-822GS-NB3RT, AS-8126GS-TNMR dan katalog adapter Supermicro, per 27 Okt 2026',
   sub:{a100:'h200nvl', h100:'b300', h200:'b300', b200:'b300', mi300x:'mi350x'},
   smallHgxToPcie:true,
   platform:{},
@@ -1408,15 +1453,17 @@ const SUPERMICRO = {
     'SYS-822GS-NB3RT mewajibkan layanan onsite sesuai datasheet Supermicro.',
     'Dukungan H200 NVL / L40S / L4 di AS-4125GS-TNRT perlu dikonfirmasi ke Supermicro.'],
 };
-SUPERMICRO.platform.l4 = SUPERMICRO.platform.l40s = SUPERMICRO.platform.h200nvl = SUPERMICRO.platform.rtx6kb = function(X, sec, gid, n, o){
-  const rtx = gid==='rtx6kb';
+SUPERMICRO.platform.l4 = SUPERMICRO.platform.l40s = SUPERMICRO.platform.h200nvl = SUPERMICRO.platform.rtx6kb = SUPERMICRO.platform.mi350p = function(X, sec, gid, n, o){
+  const rtx = gid==='rtx6kb', amd = gid==='mi350p';
   const {nodes, per} = packPcie(n, gid==='l4' ? 10 : 8);
   const mem = pickDimm(SM_DDR5, 24, o.ram||0), drv = pickDrive(SM_U2, Math.max(3.84, o.nvme||0));
+  if(amd) drv.n = Math.min(4, drv.n);                 // AS-5126GS-TNRT: 4 bay NVMe
   if(rtx){
     X.add(sec, 'SYS-522GA-NRT', 'GPU SuperServer SYS-522GA-NRT 5U, 2S Intel Xeon 6900, hingga 8 GPU DW, 6x 2700W', nodes, `${per} GPU per server`);
     X.add(sec, null, (o.cores||64)/2 > 72 ? 'Intel Xeon 6972P 96C' : 'Intel Xeon 6960P 72C', nodes*2);
   } else {
-    X.add(sec, 'AS-4125GS-TNRT', 'A+ Server AS-4125GS-TNRT 4U, 2S AMD EPYC 9005, hingga 8 GPU DW', nodes, `${per} GPU per server`);
+    if(amd) X.add(sec, 'AS-5126GS-TNRT', 'GPU A+ Server AS-5126GS-TNRT 5U, 2S AMD EPYC 9005, hingga 8 GPU DW, 6x 2700W', nodes, `${per} GPU per server`);
+    else X.add(sec, 'AS-4125GS-TNRT', 'A+ Server AS-4125GS-TNRT 4U, 2S AMD EPYC 9005, hingga 8 GPU DW', nodes, `${per} GPU per server`);
     X.add(sec, null, pickBy(DELL_CPU_AMD[o.train?'train':'serve'], (o.cores||64)/2)[1], nodes*2);
   }
   X.add(sec, null, GPU_DESC[gid], nodes*per);
@@ -1425,7 +1472,7 @@ SUPERMICRO.platform.l4 = SUPERMICRO.platform.l40s = SUPERMICRO.platform.h200nvl 
   X.add(sec, null, drv.d[1], nodes*drv.n, `${fmt(drv.n*drv.d[0],1)} TB data/server`);
   nicLines(X, sec, nodes, o.ew ? Math.min(4, per/2) : 0, 1, 'NVIDIA ConnectX-7 1x400GbE OSFP MCX75310AAS-NEAT (east-west)',
     'NVIDIA ConnectX-7 2x200GbE QSFP112 MCX755106AS-HEAT (north-south)', 'NVIDIA BlueField-3 B3220 DPU 2x200G (north-south)', SM_NIC);
-  X.T.servers += nodes; X.T.gpus += nodes*per; X.T.nvGpus += nodes*per; X.T.kw += nodes*(per*GPUS.find(g=>g.id===gid).tdp + 1500)/1000; X.T.ru += nodes*(rtx?5:4);
+  X.T.servers += nodes; X.T.gpus += nodes*per; if(isNvidia(gid)) X.T.nvGpus += nodes*per; X.T.kw += nodes*(per*GPUS.find(g=>g.id===gid).tdp + 1500)/1000; X.T.ru += nodes*(rtx||amd?5:4);
 };
 SUPERMICRO.platform.b300 = function(X, sec, gid, n, o){
   const nodes = ceil(n/8);
